@@ -7,13 +7,11 @@ import {getActivities} from "./Apis/StravaApi.tsx";
 import type {SummaryActivity} from "./Apis/StravaApi.tsx";
 
 function App() {
-    const after = Math.floor(new Date("2000-01-01").getTime() / 1000);
-    const before = Math.floor(new Date("2030-01-01").getTime() / 1000);
     const [activities, setActivities] = useState<SummaryActivity[]>([]);
     
     useEffect(() => {
         (async () => {
-            const activityData = await getActivities({before: before, after: after, per_page: 200});
+            const activityData = await getActivities();
             setActivities(activityData);
         })();
     }, []);

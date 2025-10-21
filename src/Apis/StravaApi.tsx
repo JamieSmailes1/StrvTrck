@@ -1,9 +1,4 @@
 //GET Activities
-type ListAthleteActivitiesQuery = {
-    before: number;
-    after: number;
-    per_page: number;
-}
 
 type SummaryActivity = {
     name: string;
@@ -11,48 +6,33 @@ type SummaryActivity = {
     moving_time: number;
     elapsed_time: number;
     average_speed: number;
-    type: string;
     average_heartrate: number;
     start_date: Date;
 }
 
-const getActivities = async (query: ListAthleteActivitiesQuery): Promise<SummaryActivity[]> => {
+const getActivities = async (): Promise<SummaryActivity[]> => {
     const accessToken = import.meta.env.VITE_ACCESS_TOKEN;
-    const requestCount = 1;
-    async function GetLimitedActivities(requestCount: number, data: SummaryActivity[]) {
-        const response = await fetch(
-            `https://www.strava.com/api/v3/athlete/activities?before=${query.before}&after=${query.after}&per_page=${query.per_page}&page=${requestCount}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${accessToken}`
-                }
-            });
-        
-        if(!response.ok){
-            console.log(response);
-        }
 
-        const json = await response.json(); 
-        data.push(...json);
-        
-        const responseLimit = 200;
-        if(json.length === responseLimit && requestCount < 20){
-            await GetLimitedActivities(requestCount + 1, data);
-        }
-        
-        return data;
+    const response = await fetch(
+        `https://localhost:7011/api/activities`,
+        {
+            headers: {
+                "X-ACCESS-TOKEN": accessToken
+            }
+        });
+
+    if(!response.ok){
+        console.log(response);
     }
 
-    const data = await GetLimitedActivities(requestCount, []);
-    const filteredData = data.filter((item) => item.type === "Run");
-    
-    return filteredData.map((item): SummaryActivity => ({
+    const json = await response.json() as SummaryActivity[];
+
+    return json.map((item): SummaryActivity => ({
         name: item.name,
         distance: item.distance,
         moving_time: item.moving_time,
         elapsed_time: item.elapsed_time,
         average_speed: item.average_speed,
-        type: item.type,
         average_heartrate: item.average_heartrate,
         start_date: new Date(item.start_date)
     }));
@@ -77,10 +57,10 @@ type Shoe = {
 const getAthlete = async () : Promise<Athlete> => {
     const accessToken = import.meta.env.VITE_ACCESS_TOKEN;
     const response = await fetch(
-        `https://www.strava.com/api/v3/athlete`,
+        `https://localhost:7011/api/athlete`,
         {
             headers: {
-                Authorization: `Bearer ${accessToken}`
+                "X-ACCESS-TOKEN": accessToken
             }
         });
     
@@ -90,7 +70,7 @@ const getAthlete = async () : Promise<Athlete> => {
     
     const json = await response.json();
     return {
-        userName: json.firstname + " " + json.lastname,
+        userName: json.firstName + " " + json.lastName,
         city: json.city ?? "",
         country: json.country ?? "",
         profile_medium: json.profile_medium ?? "",
